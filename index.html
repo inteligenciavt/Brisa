@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Juego de Carreras</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    #juego {
+      position: relative;
+      width: 400px;
+      height: 600px;
+      background: #555;
+      overflow: hidden;
+      border: 4px solid white;
+    }
+
+    #coche {
+      position: absolute;
+      bottom: 20px;
+      left: 180px;
+      width: 40px;
+      height: 80px;
+      background: red;
+      border-radius: 5px;
+    }
+
+    .obstaculo {
+      position: absolute;
+      width: 40px;
+      height: 80px;
+      background: black;
+      top: -100px;
+    }
+
+    #gameOver {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 32px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="juego">
+    <div id="coche"></div>
+    <div id="gameOver">💥 ¡Game Over!</div>
+  </div>
+
+  <script>
+    const juego = document.getElementById("juego");
+    const coche = document.getElementById("coche");
+    const gameOverText = document.getElementById("gameOver");
+
+    let cocheX = 180;
+    let velocidadObstaculo = 5;
+    let juegoActivo = true;
+
+    document.addEventListener("keydown", moverCoche);
+
+    function moverCoche(e) {
+      if (!juegoActivo) return;
+      if (e.key === "ArrowLeft" && cocheX > 0) {
+        cocheX -= 20;
+      } else if (e.key === "ArrowRight" && cocheX < 360) {
+        cocheX += 20;
+      }
+      coche.style.left = cocheX + "px";
+    }
+
+    function crearObstaculo() {
+      const obstaculo = document.createElement("div");
+      obstaculo.classList.add("obstaculo");
+      obstaculo.style.left = Math.floor(Math.random() * 10) * 40 + "px";
+      juego.appendChild(obstaculo);
+
+      let obstaculoY = -80;
+      const intervalo = setInterval(() => {
+        if (!juegoActivo) {
+          clearInterval(intervalo);
+          return;
+        }
+
+        obstaculoY += velocidadObstaculo;
+        obstaculo.style.top = obstaculoY + "px";
+
+        // Colisión
+        if (
+          obstaculoY + 80 >= 520 && // Altura del coche
+          parseInt(obstaculo.style.left) === cocheX
+        ) {
+          gameOver();
+          clearInterval(intervalo);
+        }
+
+        // Eliminar si sale de pantalla
+        if (obstaculoY > 600) {
+          juego.removeChild(obstaculo);
+        }
+      }, 30);
+    }
+
+    function gameOver() {
+      juegoActivo = false;
+      gameOverText.style.display = "block";
+    }
+
+    // Crear obstáculos cada segundo
+    setInterval(() => {
+      if (juegoActivo) crearObstaculo();
+    }, 1000);
+  </script>
+
+</body>
+</html>
